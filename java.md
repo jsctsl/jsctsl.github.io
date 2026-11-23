@@ -25,3 +25,18 @@ OpenJDK 64-Bit Server VM 18.9 (build 11.0.2+9, mixed mode)
 
 ```
 
+### macOS
+
+```
+nano ~/.profile
+
+export JAVA8HOME=$(/usr/libexec/java_home -v 1.8)
+export JAVA11HOME=$(/usr/libexec/java_home -v 11)
+export JAVA17HOME=$(/usr/libexec/java_home -v 17)
+export JAVA21HOME=$(/usr/libexec/java_home -v 21)
+export PGHOME="/Applications/Postgres.app/Contents/Versions/latest"
+export PATH="$PGHOME/bin:$JAVA8HOME/bin:$PATH"
+
+source ~/.profile
+```
+
