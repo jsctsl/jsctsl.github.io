@@ -525,6 +525,24 @@ ADD COLUMN updated_at timestamp without time zone NOT NULL DEFAULT localtimestam
 --table='james_*' --where="james_*:updated_at > '2024-01-01'"
 ```
 
+### 活动连接数
+
+```
+SELECT
+    (SELECT * FROM pg_stat_activity) AS current_connections,
+    current_setting('max_connections')::int AS max_connections;
+```
+
+### 常用方法
+
+```
+select now() as now;
+-- 2026-11-27 07:37:41.536823 +00:00
+
+select gen_random_uuid();
+-- 8ef6650b-3470-4c7c-9060-aec9bd9006fa
+```
+
 
 
 ## ~~变更服务单元(未完成)~~
