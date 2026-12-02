@@ -267,3 +267,15 @@ site - site, site-deploy
 
 
 ```
+
+### 下载依赖、源码及文档
+
+```
+# 依赖
+mvn dependency:resolve -DincludeArtifactIds=slf4j-simple
+# 依赖及文档
+mvn dependency:resolve -Dclassifier=javadoc -DincludeArtifactIds=slf4j-simple
+# 依赖及源码
+mvn dependency:resolve -Dclassifier=sources -DincludeArtifactIds=slf4j-simple
+```
+
