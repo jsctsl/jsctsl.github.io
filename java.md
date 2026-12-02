@@ -40,3 +40,15 @@ export PATH="$PGHOME/bin:$JAVA8HOME/bin:$PATH"
 source ~/.profile
 ```
 
+### native2ascii
+
+```cmd
+C:\Users\chensheng>native2ascii
+一
+\u4e00
+
+C:\Users\chensheng>native2ascii -reverse
+龟
+\u9f9f
+```
+
