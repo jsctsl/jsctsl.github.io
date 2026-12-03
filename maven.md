@@ -113,7 +113,10 @@ site - site, site-deploy
 
 ### POM Template
 ```xml
-<project xmlns="http://maven.apache.org/POM/4.0.0">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>me.tsl</groupId>
   <artifactId>lib</artifactId>
@@ -122,7 +125,12 @@ site - site, site-deploy
   <!-- Apache Maven 3.9.12 -->
 
   <properties>
-    <maven.build.timestamp.format>yyyyMMddHHmm</maven.build.timestamp.format>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+    <!--macOS ~/.zprofile-->
+    <!--export MAVEN_PROJECT_VERSION=$(date "+%s")-->
+    <!--<project.version.suffix>${env.MAVEN_PROJECT_VERSION}</project.version.suffix>-->
+    <maven.build.timestamp.format>yyyyMMddHHmmssSSS</maven.build.timestamp.format>
     <!-- 统一指定源码和资源文件的编码格式为 UTF-8 -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -152,7 +160,12 @@ site - site, site-deploy
       <!-- <version>263.7307.368</version> -->
     <!-- </dependency> -->
 
-
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>2.0.20</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
@@ -266,16 +279,161 @@ site - site, site-deploy
 </project>
 
 
+
 ```
 
 ### 下载依赖、源码及文档
 
 ```
-# 依赖
+# 下载依赖
 mvn dependency:resolve -DincludeArtifactIds=slf4j-simple
 # 依赖及文档
 mvn dependency:resolve -Dclassifier=javadoc -DincludeArtifactIds=slf4j-simple
 # 依赖及源码
 mvn dependency:resolve -Dclassifier=sources -DincludeArtifactIds=slf4j-simple
+```
+
+### 版本管理
+
+```
+# 设置版本号
+mvn versions:set -DnewVersion=1.8.22
+# 版本恢复
+mvn versions:revert
+
+# 版本递增
+## majorVersion,nextMajorVersion; minorVersion,nextMinorVersion; 
+## incrementalVersion,nextIncrementalVersion;
+## buildNumber,nextBuildNumber; 
+## qualifier; (SNAPSHOT,RELEASE etc.)
+## 1.1.1-1-release
+mvn build-helper:parse-version versions:set -DnewVersion=${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}-${parsedVersion.nextBuildNumber}
+
+```
+
+### 原型
+
+```
+https://maven.apache.org/archetypes/index.html
+
+```
+
+### 插件
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>me.tsl</groupId>
+  <artifactId>versions-maven-plugin</artifactId>
+  <version>1.0.0</version>
+  <packaging>maven-plugin</packaging>
+
+  <name>versions-maven-plugin Maven Plugin</name>
+  
+  <properties>
+    <maven.version>3.9.9</maven.version>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!-- Maven 插件核心 API -->
+     <dependency>
+       <groupId>org.apache.maven</groupId>
+       <artifactId>maven-plugin-api</artifactId>
+       <version>${maven.version}</version>
+       <scope>provided</scope>
+     </dependency>
+    <!-- Maven 注解支持 (@Mojo, @Parameter) -->
+     <dependency>
+       <groupId>org.apache.maven.plugin-tools</groupId>
+       <artifactId>maven-plugin-annotations</artifactId>
+       <version>3.15.1</version>
+       <scope>provided</scope>
+     </dependency>
+    <!-- 如果需要读取目标项目的 pom 信息（如 project.version），引入 maven-core -->
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-core</artifactId>
+      <version>${maven.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    
+  </dependencies>
+
+</project>
+```
+
+```java
+
+import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.MojoExecutionException;
+
+import org.apache.maven.plugins.annotations.LifecyclePhase;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
+import org.apache.maven.project.MavenProject;
+
+import java.util.prefs.Preferences;
+
+@Mojo( name = "buildNumber", defaultPhase = LifecyclePhase.PROCESS_SOURCES )
+public class BuildNumberMojo
+    extends AbstractMojo
+{
+    @Parameter(defaultValue = "${project}", required = true)
+    private MavenProject project;
+
+    @Parameter(defaultValue = "${project.groupId}", required = true)
+    private String groupId;
+
+    @Parameter(defaultValue = "${project.artifactId}", required = true)
+    private String artifactId;
+
+    @Parameter(property = "buildNumber.name")
+    private String name;
+
+    public void execute()
+        throws MojoExecutionException
+    {
+        if (name == null || name.isEmpty()) {
+            name = groupId + "/" + artifactId;
+        }
+        // HKEY_CURRENT_USER\Software\JavaSoft\Prefs
+        // Node PathName need lower case
+        Preferences prefs = Preferences.userRoot().node("versions/" + name);
+        int buildNumber = prefs.getInt("version",0);
+        prefs.putInt("version",++buildNumber);
+
+        // LocalDateTime now = LocalDateTime.now();
+        // long d = now.getLong(ChronoField.EPOCH_DAY);
+        // long s = now.getLong(ChronoField.SECOND_OF_DAY); // MINUTE_OF_DAY %04d
+        // String buildNumber = String.format("%d%05d",d,s);
+        // getLog().info("buildNumber: " + buildNumber);
+
+        project.getProperties().setProperty("version.buildNumber",String.valueOf(buildNumber));
+
+    }
+}
+
+```
+
+### 插件使用
+
+```xml
+<plugin>
+  <groupId>me.tsl</groupId>
+  <artifactId>versions-maven-plugin</artifactId>
+  <version>1.0.0</version>
+</plugin>
+```
+
+```bash
+mvn versions:buildNumber verify
+
+mvn versions:buildNumber -DbuildNumber.name=lower_case_project_name verify
+
 ```
 
