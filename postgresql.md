@@ -582,7 +582,16 @@ ALTER SYSTEM SET max_wal_size = '4GB';
 ALTER SYSTEM SET wal_keep_size = '1GB';
 SELECT pg_reload_conf();
 
+-- 分页
+SELECT
+    ROW_NUMBER() OVER (ORDER BY user_id ASC) AS row_number,
+    user_id,
+    user_name,view_name
+FROM sys_user limit 10 offset 0;
 
+-- row_num: rowNumber 1
+-- limit: pageSize 10
+-- offset: pageNumber 1, (pageNumber-1)*pageSize
 ```
 
 
