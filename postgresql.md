@@ -541,6 +541,48 @@ select now() as now;
 
 select gen_random_uuid();
 -- 8ef6650b-3470-4c7c-9060-aec9bd9006fa
+
+
+-- 配置
+show all;
+
+select * from pg_settings where name like '%data%';
+
+-- 空间整理
+vacuum full ;
+
+-- 空间退还给操作系统，且不停服
+# 1. 数据库内创建扩展（需提前在操作系统安装对应版本的 pg_repack 包）
+psql -d 数据库名 -c "CREATE EXTENSION IF NOT EXISTS pg_repack;"
+
+# 2. 在服务器终端执行在线重组（--no-kill-backend 可避免强杀长事务）
+pg_repack -d 数据库名 -t 你的表名 --no-kill-backend
+
+
+-- 自动空间整理检查
+-- autovacuum: on, track_counts: on
+SELECT name, setting, unit, short_desc
+FROM pg_settings
+WHERE name IN ('autovacuum', 'track_counts', 'autovacuum_max_workers', 'autovacuum_naptime'); 
+
+-- 最大行数后删除旧记录(环形滚动存储)
+SELECT count(1) INTO row_count FROM temp_record;
+
+-- IF row_count >= 100000 THEN
+DELETE FROM temp_record
+WHERE record_id IN (
+    SELECT record_id FROM temp_record ORDER BY record_id ASC LIMIT 1000
+)
+-- END IF;
+
+-- 读取预写式日志设置（Write-Ahead Logging，简称 WAL）
+select * from pg_settings where name IN ('max_wal_size','wal_keep_size');
+-- 预写式日志配置
+ALTER SYSTEM SET max_wal_size = '4GB';
+ALTER SYSTEM SET wal_keep_size = '1GB';
+SELECT pg_reload_conf();
+
+
 ```
 
 
