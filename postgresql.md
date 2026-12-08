@@ -592,6 +592,14 @@ FROM sys_user limit 10 offset 0;
 -- row_num: rowNumber 1
 -- limit: pageSize 10
 -- offset: pageNumber 1, (pageNumber-1)*pageSize
+
+
+-- Timezone
+select * from pg_timezone_names where name like 'Africa/Nairobi';
+select * from pg_timezone_abbrevs; -- 时区缩写
+set timezone to 'Africa/Nairobi'; -- EAT
+set timezone to 'Asia/Shanghai'; -- CST
+
 ```
 
 
