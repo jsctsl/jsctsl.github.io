@@ -362,8 +362,6 @@ CREATE ROLE jamesmail WITH
 pg_restore -h localhost -p 5432 -U postgres -F c --role=jamesmail -v -v -C -d postgres james.dump 
 
 
-
-
 # ON Windows 10 Postgresql 16 used DataGrip 2026.2.6 log
 "C:/Program Files/PostgreSQL/16/bin/pg_restore.exe" --dbname=postgres --format=t --single-transaction --username=postgres --host=localhost --port=5432 C:\Users\chensheng\Desktop\z\postgres_localhost-2026_10_15_23_28_29-dump.tar
 ```
@@ -600,6 +598,51 @@ select * from pg_timezone_abbrevs; -- 时区缩写
 set timezone to 'Africa/Nairobi'; -- EAT
 set timezone to 'Asia/Shanghai'; -- CST
 
+```
+
+### 查询列
+
+```sql
+SELECT 
+    table_schema AS 模式名,
+    table_name AS 表名,
+    ordinal_position AS 列序号,
+    column_name AS 列名,
+    data_type AS 数据类型,
+    character_maximum_length AS 字符最大长度,
+    numeric_precision AS 数值精度,
+    numeric_scale AS 小数位数,
+    is_nullable AS 是否允许为空,
+    column_default AS 默认值
+FROM 
+    information_schema.columns
+WHERE 
+    -- table_schema NOT IN ('information_schema', 'pg_catalog')
+	table_schema = 'public' 
+	and column_name in ('create_at','modify_at') 
+	and data_type = 'timestamp without time zone'
+	-- and data_type = 'timestamp with time zone'
+ORDER BY 
+    table_schema, 
+    table_name, 
+    ordinal_position;
+
+-- 批量修改 data_type 
+-- ALTER TABLE public.{table_name} ALTER COLUMN {column_name} TYPE timestamp with time zone ;
+```
+
+### 查询表定义
+
+```
+SELECT 
+    *
+FROM 
+    information_schema.tables
+WHERE 
+	table_schema = 'public' 
+ORDER BY 
+    table_name, 
+    table_type;
 ```
 
 
