@@ -645,6 +645,56 @@ ORDER BY
     table_type;
 ```
 
+### 清理
+
+```
+# 查看数据存储目录
+SHOW data_directory;
+-- /Users/chensheng/Library/Application Support/Postgres/var-16
+
+# 查看目录占用空间
+du -sh var-16
+-- 293M var-16
+
+# 表行数统计
+select count(*) from temp_record;
+
+# 删除表记录
+delete from temp_record;
+
+# 清理表
+vacuum full temp_record;
+
+```
+
+```
+VACUUM [ ( option [, ...] ) ] [ table_and_columns [, ...] ]
+VACUUM [ FULL ] [ FREEZE ] [ VERBOSE ] [ ANALYZE ] [ table_and_columns [, ...] ]
+
+其中option可以是以下之一：
+
+    FULL [ boolean ]
+    FREEZE [ boolean ]
+    VERBOSE [ boolean ]
+    ANALYZE [ boolean ]
+    DISABLE_PAGE_SKIPPING [ boolean ]
+    SKIP_LOCKED [ boolean ]
+    INDEX_CLEANUP { AUTO | ON | OFF }
+    PROCESS_MAIN [ boolean ]
+    PROCESS_TOAST [ boolean ]
+    TRUNCATE [ boolean ]
+    PARALLEL integer
+    SKIP_DATABASE_STATS [ boolean ]
+    ONLY_DATABASE_STATS [ boolean ]
+    BUFFER_USAGE_LIMIT size
+
+并且table_and_columns是：
+
+    table_name [ ( column_name [, ...] ) ]
+
+```
+
+
 
 
 ## ~~变更服务单元(未完成)~~
