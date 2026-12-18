@@ -51,3 +51,20 @@ Set-ExecutionPolicy RemoteSigned
 # C:\Users\xxxx\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
 ```
 
+### 环境变量名称及值
+
+```
+PS C:\Users\xxxx> Get-ChildItem Env:
+
+Name                           Value
+----                           -----
+ADSK_CLM_WPAD_PROXY_CHECK      FALSE
+ALLUSERSPROFILE                C:\ProgramData
+APPDATA                        C:\Users\xxxx\AppData\Roaming
+CommonProgramFiles             C:\Program Files\Common Files
+CommonProgramFiles(x86)        C:\Program Files (x86)\Common Files
+CommonProgramW6432             C:\Program Files\Common Files
+
+
+```
+
