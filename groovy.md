@@ -47,3 +47,35 @@ PS C:\Users\xxxx\Documents\groovy> groovy .\hello.groovy
 1796641819810
 ```
 
+### H2 密码及文件加密
+
+```
+// groovy -cp "C:\Users\xxxx\bin\h2\bin\h2-2.1.214.jar" hash.groovy
+// groovy -cp "C:\Users\xxxx\bin\h2\bin\h2-2.2.224.jar" hash.groovy
+
+// @Grab('com.h2database:h2:2.2.224') // 若项目已引入 h2 依赖（如 Spring Boot 2.7 默认的 2.1.214），可删除此行
+import org.h2.security.SHA256
+import org.h2.util.StringUtils
+
+def generateH2PasswordHash(String username, String plainPassword) {
+    // 1. H2 要求用户名必须转为大写（与 @password_hash 规则一致）
+    String upperUser = username.toUpperCase(Locale.ROOT)
+    
+    // 2. 调用 H2 内部核心算法计算哈希字节数组
+    byte[] hashBytes = SHA256.getKeyPasswordHash(upperUser, plainPassword.toCharArray())
+    
+    // 3. 转为十六进制字符串
+    return StringUtils.convertBytesToHex(hashBytes)
+}
+
+
+// 调用示例
+def hash = generateH2PasswordHash("sa", "xxxxx1")
+println "H2 Password Hash: ${hash}"
+hash = generateH2PasswordHash("file", "xxxxx2")
+println "H2 File Hash: ${hash}"
+
+// Console Output
+// H2 Password Hash: 5680a73c258e12b8dfc097e451e2c490d73917c27d7a0627d36ea2d81c074b01
+// H2 File Hash: 3fccae54a7a1cbce8dd6d90a4662d1a5811fd72c57b783ae901f7d19ed55b4fe
+```
