@@ -88,3 +88,16 @@ C:\Users\chensheng>chcp 65001
 # 十进制 65001
 ```
 
+### 网络名称
+
+```
+-- 注册表
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList\Profiles
+[{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}...]
+ProfileName
+
+-- 本地安全策略
+secpol.msc
+网络列表管理器策略
+```
+

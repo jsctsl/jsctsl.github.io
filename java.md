@@ -105,3 +105,17 @@ public class GuavaVersionCheck {
 // javap -verbose -cp guava-33.8.0-jre.jar com.google.common.xml.XmlEscapers | findstr "major version"
 ```
 
+### 常用配置属性
+
+```
+user.dir：当前工作目录（启动 JVM 时的所在路径，如项目根目录）
+user.home：当前操作系统的用户主目录
+user.name：当前登录操作系统的账户名称
+java.io.tmpdir：操作系统默认的临时文件路径
+file.separator：文件路径分隔符（Windows 为 \，Unix/macOS 为 /）
+path.separator：环境变量路径分隔符（Windows 为 ;，Unix/macOS 为 :）
+line.separator：行分隔符/换行符（Windows 为 \r\n，Unix/macOS 为 \n）
+file.encoding：默认文件字符编码
+user.timezone：时区
+```
+
